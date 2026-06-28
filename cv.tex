@@ -1,0 +1,303 @@
+%==============================================================================
+%  Vishnu Valsalan — Modern single-column CV (Awesome-CV style)
+%
+%  Compile with:  pdflatex cv.tex
+%
+%  Photo:  drop a square (1:1) headshot named "photo.jpg" next to this .tex
+%          file.  If the file is missing, the CV still compiles without it.
+%==============================================================================
+\documentclass[10pt,a4paper]{article}
+
+%-----------------------------  PACKAGES  -------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{helvet}                 % clean sans-serif for a modern look
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[margin=1.3cm,top=1.0cm,bottom=1.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fontawesome5}
+\usepackage[explicit]{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{setspace}
+\usepackage{ragged2e}
+\usepackage{array}
+
+%-----------------------------  COLOURS  --------------------------------------
+\definecolor{accent}{HTML}{154360}      % deep petrol / navy
+\definecolor{accentsoft}{HTML}{D6E4EC}  % very soft tint of accent (chips, bars)
+\definecolor{body}{HTML}{2C3E50}        % charcoal
+\definecolor{muted}{HTML}{7F8C8D}       % soft grey
+\definecolor{rulesoft}{HTML}{B8C5CC}    % soft rule colour for sub-divider
+\color{body}
+
+%-----------------------------  PHOTO SETTINGS  -------------------------------
+% Headshot file:  put a square (1:1) photo named "photo.jpg" (or "photo.png")
+% next to this .tex file.  The headshot is rendered as a circle in the header.
+%
+% Tweak these three knobs to crop / size the photo without touching the rest
+% of the document:
+\newlength{\photoradius}\setlength{\photoradius}{1.55cm}
+                                    % size of the visible circle (radius)
+\newcommand{\photozoom}{0.85}       % 1.00 = photo just fills the circle
+                                    % >1.0 = zoom IN  (tighter crop on the face)
+                                    % <1.0 = zoom OUT (photo shrinks inside the circle;
+                                    %        the accent ring still draws the full circle
+                                    %        so the framing stays clean)
+\newcommand{\photoyshift}{-2pt}     % vertical fine-tune inside the circle
+                                    %   positive = move photo UP   (e.g.  8pt)
+                                    %   negative = move photo DOWN (e.g. -8pt)
+\newcommand{\photoxshift}{0pt}      % horizontal fine-tune
+\newcommand{\photoringwidth}{0.6pt} % thickness of the circular accent ring
+                                    %   set to 0pt to hide the ring entirely
+\definecolor{photobg}{HTML}{ECEFF1} % light grey disc behind the photo
+                                    %   #ECEFF1 = soft warm grey  (default)
+                                    %   #F2F4F7 = barely-there grey
+                                    %   #FFFFFF = pure white (no visible background)
+\newlength{\photowidth}
+
+%-----------------------------  GLOBAL STYLE  ---------------------------------
+\setstretch{1.14}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\hypersetup{colorlinks=true, urlcolor=accent, linkcolor=accent}
+
+% -- section heading: small accent square + uppercase title + thin accent rule --
+\titleformat{\section}
+  {\vspace{2pt}\color{accent}\large\bfseries}
+  {}{0pt}
+  {\raisebox{0.5pt}{\textcolor{accent}{\rule[0pt]{3pt}{10pt}}}\hspace{8pt}\MakeUppercase{#1}}
+  [\vspace{2pt}{\color{accent}\titlerule[0.8pt]}%
+   \vspace{0.5pt}{\color{rulesoft}\titlerule[0.3pt]}\vspace{-2pt}]
+\titlespacing*{\section}{0pt}{16pt}{9pt}
+
+% -- bullet list (a touch more air; chevron-style triangle marker) --
+\setlist[itemize]{leftmargin=1.2em, topsep=4pt, itemsep=4pt, parsep=1pt,
+                  label={\color{accent}\small\faAngleRight}}
+
+%-----------------------------  CUSTOM MACROS  --------------------------------
+% Experience entry -- two-line Awesome-CV style header:
+%   Line 1:  Role title (bold body)  ......................  Dates (muted)
+%   Line 2:  Company name (accent)   ......................  Location (muted)
+%
+% Using the full text width on each line eliminates the cramped right column
+% and prevents long location/date strings from wrapping onto a second visual
+% line.  Arguments:  {role}{company}{location}{dates}{bullets}
+\newcommand{\role}[5]{%
+  \noindent\textbf{\color{body}#1}\hfill
+    {\small\color{muted}\faCalendar*\,\,#4}\\[1pt]
+  \noindent\textcolor{accent}{\textbf{#2}}\hfill
+    {\small\color{muted}\faMapMarker*\,\,#3}\\[3pt]
+  #5
+  \vspace{8pt}
+}
+
+% Compact one-line entry for older / less central roles
+\newcommand{\briefrole}[4]{%
+  \noindent\textbf{\color{body}#1}\,\textcolor{muted}{|}\,\textcolor{accent}{#2}\hfill
+    {\small\color{muted}\faMapMarker*\,\,#3 \quad \faCalendar*\,\,#4}\\[2pt]
+}
+
+% Sub-role progression line (e.g. for combined company entries)
+% Visual: subtle vertical accent bar + italic muted text
+\newcommand{\subrole}[1]{%
+  \noindent\textcolor{accent}{\rule[-1pt]{1.5pt}{9pt}}\,\,\textcolor{muted}{\small\itshape #1}\\[4pt]
+}
+
+% Bold accent "side heading" tag for the start of a bullet, e.g.
+%   \item \sidetag{Product Strategy} Lead AI product ...
+% Visual: bold accent label + en-dash + small space (clean, reads as one phrase)
+\newcommand{\sidetag}[1]{\textbf{\color{accent}#1}~\textendash~}
+
+% Visible placeholder for metrics you still need to fill in.
+%   \fillin{confirmed adoption metric} renders red+bold so you cannot miss it.
+%   Grep for 'FILL' to find every remaining placeholder before sending the CV.
+\newcommand{\fillin}[1]{\textcolor{red!80!black}{\textbf{[FILL: #1]}}}
+
+% Education entry  --  same two-line shape as \role for visual consistency
+\newcommand{\edu}[4]{%
+  \noindent\textbf{\color{body}#1}\hfill
+    {\small\color{muted}\faCalendar*\,\,#4}\\[1pt]
+  \noindent\textcolor{accent}{#2}\hfill
+    {\small\color{muted}\faMapMarker*\,\,#3}\\[3pt]
+}
+
+% Optional italic muted line directly under an \edu entry (thesis title, grade,
+% honours, etc.).  Keep one line and concise.
+\newcommand{\edudetail}[1]{%
+  \noindent\textcolor{muted}{\small\itshape #1}\\[5pt]
+}
+
+% Education detail line with a clear recruiter/manager-friendly label.
+\newcommand{\eduline}[2]{%
+  \noindent{\small\textbf{\color{accent}#1} \textcolor{body}{#2}}\\[4pt]
+}
+
+% Circular photo helper -- driven by \photoradius / \photozoom / \photo[xy]shift
+%   * \useasboundingbox pins the tikzpicture footprint to the circle's square,
+%     so the surrounding layout doesn't shift when \photozoom changes.
+%   * A filled white disc + accent ring guarantee the visible shape is always
+%     a clean circle, even when the photo inside is smaller than the disc.
+%   * Image is clipped to the circle inside its own scope.
+\newcommand{\headshot}[1]{%
+  \pgfmathsetlength{\photowidth}{2 * \photozoom * \photoradius}%
+  \begin{tikzpicture}
+    \useasboundingbox (-\photoradius,-\photoradius) rectangle (\photoradius,\photoradius);
+    \fill[photobg] (0,0) circle (\photoradius);
+    \begin{scope}
+      \clip (0,0) circle (\photoradius);
+      \node[inner sep=0pt] at (\photoxshift,\photoyshift)
+        {\includegraphics[width=\photowidth]{#1}};
+    \end{scope}
+    \draw[draw=accent, line width=\photoringwidth] (0,0) circle (\photoradius);
+  \end{tikzpicture}%
+}
+
+%==============================================================================
+\begin{document}
+
+%-------------------------  HEADER  -------------------------------------------
+\begin{minipage}[c]{0.72\textwidth}
+  {\fontsize{26pt}{30pt}\selectfont\color{accent}\textbf{Vishnu Valsalan}}\\[4pt]
+  %% TAGLINE -- single primary role.  Maintain alternates as separate variants of
+  %% this file (cv-ai-engineer.tex, cv-product-owner.tex) rather than three roles
+  %% on one line: that signals "doesn't know what they want" to recruiters/ATS.
+  {\large\color{body}Senior AI Engineer \& AI Product Owner}\\[8pt]
+  % Alt taglines:
+  % {\large\color{body}Senior Data Scientist \,\textcolor{muted}{\textbar}\, Applied LLM Systems}\\[8pt]
+  % {\large\color{body}AI Product Owner \,\textcolor{muted}{\textbar}\, Applied AI \& MLOps}\\[8pt]
+  {\small\color{muted}%
+    \faMapMarker*\, Ulm, Germany \quad
+    \faPhone*\, +49\,176\,3019\,4779 \quad
+    \faEnvelope\, \href{mailto:vishnu.valsalan@outlook.com}{vishnu.valsalan@outlook.com}\\[2pt]
+    \faLinkedin\, \href{https://www.linkedin.com/in/vishnuvalsalan}{linkedin.com/in/vishnuvalsalan} \quad
+    \faGithub\, \href{https://github.com/space4vv}{github.com/space4vv}
+    %% \faGlobe\, \href{https://yoursite.com}{yoursite.com}    %% optional personal site / blog
+  }
+\end{minipage}\hfill
+\begin{minipage}[c]{0.25\textwidth}
+  \raggedleft
+  \IfFileExists{photo.jpg}{\headshot{photo.jpg}}{%
+    \IfFileExists{photo.png}{\headshot{photo.png}}{%
+      % no photo file present -- header stays clean
+    }%
+  }
+\end{minipage}
+
+\vspace{4pt}
+{\color{accent}\hrule height 1.2pt}
+
+%-------------------------  SUMMARY  ------------------------------------------
+%% PROFILE -- 3-4 sentences.  Lead with seniority + scope, then anchor with one
+%% concrete current product, then a second concrete past achievement, then
+%% expertise + languages.
+\section*{Profile}
+
+%% --- Variant A: AI Engineer (currently active) ------------------------------
+\textbf{Senior AI Engineer \& AI Product Owner} with \textbf{9 years}
+shipping industrial software at Bosch Rexroth and Lenze, including \textbf{6 years}
+in applied ML. At Bosch Rexroth, I own discovery, prioritisation and delivery for
+AI products in hydraulic quoting and sales enablement, including a historical
+sales-data platform used by \textbf{20+ internal users} in one plant and expanding
+to additional plants. I also lead delivery of a multi-agent assistant in
+development with \textbf{20+ test users}, while remaining hands-on in production
+ML through the AWS migration and operation of \emph{CytroConnect Predict}.
+Specialist in multi-agent LLM systems, RAG, time-series ML and end-to-end MLOps.
+
+%% --- Variant B: Senior Data Scientist (uncomment to use) --------------------
+% Senior data scientist with \textbf{6 years in production ML} on industrial
+% time-series and document/text data at Bosch Rexroth and Lenze. Shipped a
+% RAG diagnostics system on Azure (\fillin{N}\% retrieval precision on
+% 12K technical documents), a multi-agent quoting assistant
+% (\fillin{N}\% turnaround reduction), and deep-learning condition-monitoring
+% models for industrial drives. Comfortable owning the full DS lifecycle from
+% problem framing and data engineering through model evaluation and MLOps.
+
+%% --- Variant C: AI Product Owner (uncomment to use) ------------------------
+% AI product owner with a \textbf{6-year applied-ML engineering background}
+% and \textbf{9 years} shipping industrial software at Bosch Rexroth and
+% Lenze. Currently own discovery, roadmap and delivery of a multi-agent AI
+% product for industrial-hydraulics sales engineering -- used by
+% sales teams across EU markets and cutting complex quote turnaround
+% from confirmed baseline to confirmed target. Bridge product strategy and applied AI engineering;
+% lead test-user programs, evaluation pipelines and stakeholder alignment
+% across sales, engineering and leadership.
+
+%-------------------------  EXPERIENCE  ---------------------------------------
+\section*{Experience}
+
+\role{Senior AI Engineer \& AI Product Owner}{Bosch Rexroth}{Ulm, Germany}{Jun 2021 -- Present}{%
+\subrole{Senior AI Engineer \& AI Product Owner (Mar 2025 -- Present) \,·\, Senior Data Scientist (Jun 2024 -- Feb 2025) \,·\, Data Scientist (Jun 2021 -- May 2024)}
+\begin{itemize}
+  \item \sidetag{Product Ownership} Own discovery, roadmap and prioritisation for two AI products in industrial hydraulics; align sales, domain experts and engineering teams around use-case selection, delivery scope and adoption-quality KPIs.
+  \item \sidetag{Sales Data Platform} Built and rolled out a historical-sales-data platform for project discovery and quoting in one plant; actively used by \textbf{20+ internal users}, reduces quote-preparation effort from \textbf{4 hours to 30 minutes}, and is being extended to additional plants.
+  \item \sidetag{Multi-Agent Systems} Lead delivery of a multi-agent assistant for Rexroth-specific hydraulic calculations, product design and product selection workflows; currently in development with \textbf{20+ test users} and focused on reducing engineering task time for quoting and commissioning.
+  \item \sidetag{RAG \& Diagnostics} Built a production RAG system on Azure for technical manuals and project data, including document extraction, LLM-based retrieval workflows and custom evaluation metrics; achieved \textbf{86\%} accuracy on test data.
+  \item \sidetag{MLOps \& Platform Ownership} Played a critical hands-on role in migrating and re-engineering \emph{CytroConnect Predict} on AWS (MWAA, SageMaker, S3, InfluxDB); co-own the production ML platform and act as first-line support between sales users and the development team.
+  \item \sidetag{Delivery Leadership} Lead structured test-user programs with sales and domain leads, coordinate product delivery across 3 sites, and guide \textbf{5+ contributors} across the two Bosch AI initiatives; also supervised 5+ Master/Bachelor theses and mentored engineering interns.
+\end{itemize}
+}
+
+\role{Data Scientist \& Development Engineer}{Lenze}{Aerzen, Germany}{Feb 2017 -- Mar 2021}{%
+\subrole{Data Scientist (Apr 2020 -- Mar 2021) \,·\, Development Engineer (Sep 2017 -- Mar 2020) \,·\, Master Thesis Student (Feb 2017 -- Aug 2017)}
+\begin{itemize}
+  \item \sidetag{Condition Monitoring} Built deep-learning fault-classification models for industrial servo drives with regional research partners (\textbf{83\% F1}); delivered Python KPI dashboards and analysis tools adopted across the engineering organisation.
+  \item \sidetag{Industrial Control Development} Developed reusable FAST modules in IEC 61131-3 Structured Text for complex machine applications, enabling easier commissioning, faster integration and more reliable customer-specific deployment of Lenze automation solutions.
+\end{itemize}
+}
+
+%% Pre-Master's roles (TU Dortmund 2016 research assistant, WITRON 2016 intern)
+%% intentionally OMITTED -- at senior level they add noise, not signal.
+%% If applying for an early-career role at a research lab, you can re-add them.
+
+%-------------------------  TECHNICAL SKILLS  ---------------------------------
+%% ATS-friendly heading + grouped keywords.  Keep this focused on shipped skills
+%% and remove placeholders before sending the CV.
+\section*{Technical Skills}
+\begin{tabular}{@{}p{3.5cm}@{\hspace{8pt}}p{14cm}@{}}
+\textbf{\color{accent}Product \& Delivery} &
+  AI Product Ownership, Roadmapping \& Prioritisation, Stakeholder Alignment,
+  Cross-functional Delivery, User Validation, KPI Tracking, Agile / Scrum \\[3pt]
+\textbf{\color{accent}LLM \& Agents}     &
+  Multi-Agent Systems, Retrieval-Augmented Generation (RAG), Prompt Engineering,
+  Tool / Function Calling, LLM Evaluation, Guardrails, LangGraph, LangChain \\[3pt]
+\textbf{\color{accent}ML \& DL}          &
+  PyTorch, scikit-learn, pandas, NumPy, Time-Series ML,
+  Predictive Maintenance, Condition Monitoring, Anomaly Detection, Document Intelligence \\[3pt]
+\textbf{\color{accent}Cloud \& MLOps}    &
+  AWS (SageMaker, S3, MWAA), Azure, Airflow, MLflow, Docker,
+  GitHub Actions, CI/CD, Evaluation Pipelines \\[3pt]
+\textbf{\color{accent}Languages \& APIs} &
+  Python, SQL, Bash, FastAPI, REST APIs \\[3pt]
+\textbf{\color{accent}Languages}         &
+  English (C1, Professional) \,·\, German (C1, Professional) \,·\, Tamil (Fluent) \,·\, Malayalam (Native) \,·\, Hindi (Fluent) \\
+\end{tabular}
+
+%-------------------------  SELECTED PROJECTS / PUBLIC WORK  ------------------
+%% IMPORTANT for AI Engineer applications: at least 1 GitHub project + ideally
+%% 1 LinkedIn / blog post on RAG / agents.  Uncomment and fill once you have
+%% something to point at.
+%
+% \section*{Selected Projects \& Public Work}
+% \begin{itemize}
+%   \item \sidetag{\fillin{Project Name}} \fillin{One-line description -- e.g. open-source multi-agent eval harness, RAG playground, etc.} ---
+%         \href{https://github.com/\fillin{handle/repo}}{github.com/\fillin{handle/repo}}
+%   \item \sidetag{Technical Writing} \fillin{Title of LinkedIn / blog article on RAG, agents, LLM eval, etc.} ---
+%         \href{https://\fillin{link}}{\fillin{link}}
+%   \item \sidetag{LIGNA 2017 Talk} Virtual-commissioning of Lenze servo inverters in HOMAG HiL environment.
+% \end{itemize}
+
+%-------------------------  EDUCATION  ----------------------------------------
+\section*{Education}
+\edu{M.Sc.\ Automation \& Robotics}{Technical University of Dortmund}{Dortmund, Germany}{Oct 2014 -- Jul 2017}
+\eduline{Grade \& Focus}{\textbf{2.1 / 5.0} \;\textbar\; German scale (\textbf{1.0 best}, 5.0 fail) \;\textbar\; Automation, Data, and Control Engineering}
+\eduline{Master Thesis}{Development of an experimental platform for virtual testing of machine models \,(Dec 2016 -- Jul 2017, grade: \textbf{1.0})}
+\edu{B.E.\ Mechatronics Engineering}{Anna University}{Chennai, India}{Aug 2010 -- Apr 2014}
+\eduline{Grade \& Focus}{\textbf{9.1 / 10} \;\textbar\; Mechatronic Systems and Control Engineering}
+\eduline{Bachelor Project}{Process parameter optimization for the production of nanocrystalline structure in high carbon steel chips using Fuzzy-Taguchi method \,(Oct 2013 -- Apr 2014)}
+
+\end{document}
